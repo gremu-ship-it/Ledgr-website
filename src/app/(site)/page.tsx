@@ -479,63 +479,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* RECENTLY ADDED — what the app gained since the site was last audited */}
-      <section
-        id="new"
-        aria-labelledby="new-heading"
-        className="border-y border-brand-100 bg-brand-50/50 py-14"
-      >
-        <div className="mx-auto max-w-6xl px-5">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">
-              Recently added
-            </p>
-            <h2
-              id="new-heading"
-              className="mt-3 text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold tracking-tight text-ink"
-            >
-              Ledgr now goes further than the shop counter
-            </h2>
-            <p className="mt-4 text-ink-soft">
-              Builders and manufacturers get their own workspaces, and every
-              business gets better tools for planning ahead. Each one is marked
-              with the plan it starts on.
-            </p>
-          </div>
-
-          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {recentlyAdded.map((f) => (
-              <li
-                key={f.title}
-                className="flex flex-col rounded-2xl border border-brand-100 bg-white p-5 shadow-sm"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-xl">
-                    <span aria-hidden>{f.icon}</span>
-                  </div>
-                  <span className="rounded-full border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-800">
-                    {f.plan}
-                  </span>
-                </div>
-                <h3 className="mt-4 text-base font-bold text-ink">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{f.desc}</p>
-              </li>
-            ))}
-          </ul>
-
-          <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-ink-soft">
-            Construction and manufacturing appear when you set your business up
-            as one or the other, so a shop never has to scroll past them.{" "}
-            <Link
-              href="/pricing"
-              className="font-semibold text-brand-700 hover:underline"
-            >
-              See what each plan includes →
-            </Link>
-          </p>
-        </div>
-      </section>
-
       {/* USP / OFFLINE SHOWCASE */}
       <section className="bg-ink py-14 text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 md:grid-cols-2">
