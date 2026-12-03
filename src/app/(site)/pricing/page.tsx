@@ -12,6 +12,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
 };
 
+/**
+ * Plan answers follow the gates in the application (`navConfig.ts` and the
+ * route gates in `App.tsx`), last checked at `Ledgr-react@7fb872d`. If a bullet
+ * in `lib/pricing.ts` moves, the matching answer here moves with it.
+ */
 const faqs = [
   {
     q: "Is there really a free plan?",

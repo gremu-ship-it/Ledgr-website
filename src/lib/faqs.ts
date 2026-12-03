@@ -50,7 +50,7 @@ export const faqs: FaqItem[] = [
   },
   {
     q: "Can I use Ledgr without the POS?",
-    a: "Yes. The till is one part of Ledgr, not the whole of it. Plenty of businesses never open it and use Ledgr for invoicing, expenses, payroll, tax and reports. You can also start with the books and turn on the till later, when you need it.",
+    a: "Yes. The till is one part of Ledgr, not the whole of it. Ledgr asks how your business trades when you set it up — retail, wholesale, services, projects, construction, manufacturing — and only shows the parts that fit, so a business that bills rather than sells over a counter never sees the till at all. It uses Ledgr for invoicing, expenses, payroll, tax and reports. If you start selling over a counter later, add retail to your business in Settings and the till appears.",
   },
   {
     q: "Is Ledgr suitable for service businesses?",

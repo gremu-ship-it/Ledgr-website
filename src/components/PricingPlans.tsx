@@ -112,8 +112,10 @@ export default function PricingPlans() {
 
               <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
                 {p.features.map((f) => (
-                  <li key={f} className="flex items-center gap-2.5">
-                    <span className="text-brand-700">✓</span>
+                  <li key={f} className="flex items-start gap-2.5">
+                    <span className="text-brand-700" aria-hidden>
+                      ✓
+                    </span>
                     {f}
                   </li>
                 ))}
@@ -193,7 +195,7 @@ export default function PricingPlans() {
           >
             Open the live demo
           </a>{" "}
-          — a full sample business with realistic figures, no sign-up and nothing to
+          — a sample business with realistic figures, no sign-up and nothing to
           pay.{" "}
           {demo.tourUrl && (
             <>

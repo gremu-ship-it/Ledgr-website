@@ -5,7 +5,7 @@ import { PageHero, CtaBand } from "@/components/ui";
 export const metadata: Metadata = {
   title: "Features",
   description:
-    "What Ledgr does: point of sale, stock across branches, invoicing with 17.5% VAT, expenses, payroll, financial reports and Malawi tax dates — in Kwacha, online or offline.",
+    "What Ledgr does: point of sale, stock across branches, invoicing with 17.5% VAT, expenses, payroll, budgets, financial reports and Malawi tax dates — plus construction and manufacturing workspaces — in Kwacha, online or offline.",
   alternates: { canonical: "/features" },
 };
 
@@ -35,7 +35,7 @@ const groups = [
       {
         icon: "🛒",
         title: "Point of sale",
-        desc: "Scan a barcode or search your product list, apply a discount within the cashier's limit, park a sale and come back to it, and charge with one key. Shifts open with a float and close against the counted drawer with a Z-report.",
+        desc: "Scan a barcode or search your product list, apply a discount within the cashier's limit, park a sale and come back to it, and charge with one key. Each till has a name, and its shifts open with a float and close against the counted drawer with a Z-report. For retail businesses, from the Starter plan.",
       },
       {
         icon: "💵",
@@ -55,7 +55,7 @@ const groups = [
       {
         icon: "↩️",
         title: "Refunds & voids",
-        desc: "Return part of a sale or void it entirely, with a reason recorded — and a manager's approval required when you decide it should be.",
+        desc: "Return part of a sale or void it entirely, with a reason recorded and the items put back into stock — and a manager's approval required when you decide it should be.",
       },
       {
         icon: "👥",
@@ -96,7 +96,7 @@ const groups = [
       {
         icon: "🤝",
         title: "Suppliers & contacts",
-        desc: "One list for the people you buy from and sell to, shared by invoices, bills and the till.",
+        desc: "One list for the people you buy from and sell to, shared by invoices, bills and the till. Growth plan.",
       },
       {
         icon: "🏬",
@@ -112,7 +112,7 @@ const groups = [
       {
         icon: "📊",
         title: "Business dashboard",
-        desc: "Income, expenses, net profit, money owed to you and VAT accrued — this month against last, always in Kwacha.",
+        desc: "Cash in the bank, money owed to you, bills to pay and the next payroll at the top, then income, expenses, net profit and VAT accrued for the period — always in Kwacha.",
       },
       {
         icon: "📑",
@@ -147,7 +147,7 @@ const groups = [
       {
         icon: "🏦",
         title: "Bank reconciliation",
-        desc: "Match what the bank says against what your books say, and find the difference before your accountant does. Growth plan.",
+        desc: "Import the bank statement as a CSV, match it against what your books say, and find the difference before your accountant does. Growth plan.",
       },
     ],
   },
@@ -158,7 +158,7 @@ const groups = [
       {
         icon: "🏛️",
         title: "VAT at 17.5%",
-        desc: "Split automatically on sales and purchases, with zero-rated and exempt items handled per line, and output against input VAT summarised for the period.",
+        desc: "Split automatically on sales and purchases, with zero-rated and exempt items handled per line. The VAT return summarising output against input VAT for the period, and the withholding tax schedule, are on Growth.",
       },
       {
         icon: "👔",
@@ -173,7 +173,7 @@ const groups = [
       {
         icon: "🗓️",
         title: "Filing dates",
-        desc: "PAYE and WHT on the 14th, VAT on the 25th, the TEVET levy on 1 April — each shown with the days left before it's due.",
+        desc: "PAYE and WHT on the 14th, VAT on the 25th, the TEVET levy on 1 April — each shown with the days left, and a reminder with a link to the MRA portal when one is due within the week.",
       },
       {
         icon: "🔒",

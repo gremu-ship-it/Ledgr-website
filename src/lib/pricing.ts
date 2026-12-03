@@ -137,6 +137,7 @@ const planInputs: PlanInput[] = [
     desc: "For shops and small businesses selling from a product list.",
     features: [
       "Everything in Free",
+      "Point of sale with one till, for retail",
       "Products, warehouses & stock transfers",
       "Point of sale with shifts and Z-reports",
       "Chart of accounts, tax, assets & capital",
@@ -150,7 +151,7 @@ const planInputs: PlanInput[] = [
   {
     name: "Growth",
     monthly: 100_000,
-    desc: "For businesses adding branches, people and reconciliation.",
+    desc: "For businesses adding branches, people and proper month-end reporting.",
     features: [
       "Everything in Starter",
       "Financial reports: P&L, balance sheet, cash flow",
@@ -168,7 +169,7 @@ const planInputs: PlanInput[] = [
   {
     name: "Pro",
     monthly: 200_000,
-    desc: "For businesses that want insight and integrations.",
+    desc: "For businesses that want answers from their figures, and integrations.",
     features: [
       "Everything in Growth",
       "Ledgr AI assistant on your own books",
@@ -184,7 +185,7 @@ const planInputs: PlanInput[] = [
   {
     name: "Enterprise",
     monthly: 500_000,
-    desc: "For larger operations that need branding, roles and an SLA.",
+    desc: "For contractors, manufacturers and larger operations that need controls and an SLA.",
     features: [
       "Everything in Pro",
       "Unlimited transactions",
