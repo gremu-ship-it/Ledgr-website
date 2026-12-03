@@ -60,24 +60,22 @@ export type Plan = {
  * what this file advertises, what `PricingPlans` shows on the billing switch,
  * and what `softwareSchema()` publishes as an annual Offer.
  *
- * ⚠ THE APPLICATION DOES NOT CHARGE THIS YET. `computePriceMWK()` in
- * `Ledgr-react/src/lib/billing/plans.ts` still holds a per-tier
- * `annualDiscount` — Starter 0%, Growth 20%, Pro 20%, Enterprise 25% — and
- * `ANNUAL_DISCOUNT_PCT` in the `initiate-subscription-payment` edge function
- * (which is the amount PayChangu actually collects) repeats exactly that map.
- * Until those two are 20/20/20/20 the yearly figures here are **targets, not
- * quotations**:
+ * ✅ THE APPLICATION CHARGES THIS. `PLANS[*].annualDiscount` in
+ * `Ledgr-react/src/lib/billing/plans.ts` is 20 on every paid tier, and
+ * `ANNUAL_DISCOUNT_PCT` in the `initiate-subscription-payment` edge function —
+ * the amount PayChangu actually collects — repeats the same map. Both are
+ * enforced by `plans.test.ts`, which also asserts a flat 20% ladder:
  *
- *   Plan        Year at 20%   App charges today   Difference
- *   Starter        480,000            600,000     site is 120,000 lower
- *   Growth         960,000            960,000     agree
- *   Pro          1,920,000          1,920,000     agree
- *   Enterprise   4,800,000          4,500,000     site is 300,000 higher
+ *   Plan        Monthly       Year at 20%   Saving
+ *   Starter      50,000          480,000    120,000
+ *   Growth      100,000          960,000    240,000
+ *   Pro         200,000        1,920,000    480,000
+ *   Enterprise  500,000        4,800,000  1,200,000
  *
- * So the site does not print a yearly total anywhere yet. `billingSwitchLive`
- * below is the single flag that turns the yearly column on once the app is
- * updated; pricing every plan in `plans` means flipping it is a one-line
- * change, and the numbers are already correct for the settled model.
+ * Because the charge matches, `billingSwitchLive` is now on: the site prints
+ * the yearly totals, shows the monthly/annual switch and publishes an annual
+ * `Offer` per plan. If the app's discount ever changes, the guard in
+ * `plans.test.ts` fails first — change both, then this file.
  * See docs/PRODUCT-AUDIT-2026-11.md §3.
  */
 
@@ -85,13 +83,17 @@ export type Plan = {
 export const ANNUAL_DISCOUNT_PCT = 20;
 
 /**
- * False until the app's `PLANS[*].annualDiscount` and the
- * `initiate-subscription-payment` edge function both apply 20% to every paid
- * tier. While false, the site says "20% off when you pay yearly" (true of the
- * model, and the checkout is where the amount is confirmed) but prints no
- * yearly total and publishes no annual `Offer`.
+ * On, because the app now applies 20% to every paid tier in both places that
+ * matter: `PLANS[*].annualDiscount` (what the checkout displays) and
+ * `ANNUAL_DISCOUNT_PCT` in `initiate-subscription-payment` (what PayChangu
+ * collects). With the two in step the site can show the yearly column, the
+ * saving on each card and the annual `Offer` in the structured data — every
+ * figure derived from `ANNUAL_DISCOUNT_PCT`, so none of them can drift.
+ *
+ * Set back to `false` to withdraw the yearly view in one line (for example if
+ * a plan's discount has to change and the app has not shipped yet).
  */
-export const billingSwitchLive = false;
+export const billingSwitchLive = true;
 
 /** 12 months at the annual discount. Kept deterministic (no toLocaleString). */
 function yearlyAtDiscount(monthly: number): number {

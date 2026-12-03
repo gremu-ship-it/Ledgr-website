@@ -142,10 +142,14 @@ homepage, `/features`, `/pricing` and the FAQ all read from there.
 Annual billing is **20% off twelve months on every paid plan** (`ANNUAL_DISCOUNT_PCT`).
 The yearly totals, the billing switch on the pricing grid and the annual `Offer`s
 in the structured data are all derived from that one number and gated behind
-`billingSwitchLive`; it is `false` until `Ledgr-react`'s `PLANS[*].annualDiscount`
-and the `initiate-subscription-payment` edge function both apply 20% too, because
-the site must never advertise a yearly price checkout does not charge. The switch
-was tested on and off — flipping the flag is the only change needed.
+`billingSwitchLive`, and it is **on**: `Ledgr-react`'s `PLANS[*].annualDiscount`
+and the `initiate-subscription-payment` edge function now both apply 20% to every
+paid tier, so checkout charges the figures this site prints. `plans.test.ts` in
+the app asserts that flat ladder and the edge-function map, so a discount change
+there fails a test before it can reach a customer. Because the site must never
+advertise a yearly price checkout does not charge, flipping `billingSwitchLive`
+back to `false` withdraws the yearly column, the switch and the annual `Offer`s
+in one line — do that first if a plan's discount ever has to change.
 
 ## Configuration
 
