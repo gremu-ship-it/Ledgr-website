@@ -54,9 +54,8 @@ in `PlanCapability`, so the plan check lives in the nav and the vertical guard,
 not in `hasCapability()`. The site says "Enterprise, and only for a healthcare
 profile" to reflect both gates.
 
-Still true: `annualDiscount` in the app is 0/20/20/25 (Starter free-annual, Pro
-20, Enterprise 25), so `billingSwitchLive` stays `false` and the site still
-prints no yearly total.
+Since then the annual work also landed in the app (see §3.1), so
+`billingSwitchLive` is now `true` and the site prints the yearly totals.
 
 ---
 
@@ -123,38 +122,39 @@ the site is derived from it:
 | Pro | 200,000 | **1,920,000** | 160,000 |
 | Enterprise | 500,000 | **4,800,000** | 400,000 |
 
-**⚠ The application does not charge this yet, so the site does not print a
-yearly total yet.** `Ledgr-react` still holds the old per-tier map in two
-places, and they must change together because one of them is the amount
-PayChangu collects:
+**✅ The application now charges exactly this, so the yearly view is live.**
 
-- `src/lib/billing/plans.ts` — `PLANS[*].annualDiscount`: starter **0**, growth
-  20, pro 20, enterprise **25**. `plans.test.ts` asserts
-  `computePriceMWK('starter','annual') === 600_000`.
+The release landed on 2026-12-03 in `Ledgr-react`. The discount map existed in
+**three** places, and all three now say 20% on every paid tier:
+
+- `src/lib/billing/plans.ts` — `PLANS[*].annualDiscount`: starter **20**,
+  growth 20, pro 20, enterprise **20** (was 0/20/20/25).
 - `supabase/functions/initiate-subscription-payment/index.ts` —
-  `ANNUAL_DISCOUNT_PCT`: the same 0/20/20/25. `computeAmount()` here produces
-  the amount actually requested from the gateway.
-- `src/components/billing/CheckoutModal.tsx` prints "save N%" from the plan
-  object, so it follows whichever map is loaded.
+  `ANNUAL_DISCOUNT_PCT`: 20/20/20/20. `computeAmount()` here produces the amount
+  actually requested from PayChangu.
+- `website/src/data/pricing.ts` — the app repo's own marketing data file, read
+  by `plans.test.ts` in its parity check. It fed a still-public page that
+  advertised "20–25%", so leaving it behind would have kept that claim alive.
 
-Until both say 20, a visitor paying yearly would be charged **120,000 more on
-Starter** and **300,000 less on Enterprise** than a flat-20% site would imply.
-So:
+Guards added with the change, in `src/lib/billing/__tests__/plans.test.ts`:
 
-- The site **does** say "20% off when you pay yearly", on the pricing section,
-  `/pricing`, the FAQ (one shared answer, `yearlyAnswer()`) and the plan card
-  footnote — that is the settled model and it is not a price quotation.
-- The site **does not** print yearly totals, show the billing switch, or publish
-  annual `Offer`s in `softwareSchema()`. `billingSwitchLive` in
-  `lib/pricing.ts` is the one flag that turns all three on at once; the yearly
-  numbers, the saving line and the per-month equivalent are already computed and
-  waiting behind it.
+- `computePriceMWK('starter','annual')` is **480,000** (was 600,000).
+- A new test pins the ladder: every paid tier discounts 20, and the yearly
+  totals are 480,000 / 960,000 / 1,920,000 / 4,800,000, Free stays 0.
+- The edge-function guard now asserts `starter: 20` (was `starter: 0`).
 
-**Release step (app repo):** set `annualDiscount: 20` on all four paid tiers,
-update `ANNUAL_DISCOUNT_PCT` in the edge function to match, update
-`plans.test.ts` (`600_000` becomes `480_000`), deploy the function, then set
-`billingSwitchLive = true` here and redeploy. Nothing else on the site needs
-touching.
+Verified end to end: the app's own `computePriceMWK()` prints
+`Starter 480000 · Growth 960000 · Pro 1920000 · Enterprise 4800000`, which is
+what `src/lib/pricing.ts` derives on the site. With the two in step,
+`billingSwitchLive` is `true`: `/pricing` shows the monthly/yearly switch, each
+paid card prints its yearly total and saving, and `softwareSchema()` publishes a
+yearly `Offer` per plan (verified in the rendered JSON-LD: nine offers, the four
+annual ones at the figures above).
+
+**If a discount ever changes:** withdraw the yearly view first by setting
+`billingSwitchLive = false`, change the app's three maps and deploy the edge
+function, then turn the flag back on. The app's test fails on any mismatch
+between `plans.ts` and the website data, but nothing there can see this repo.
 
 ## 4. Things the app does that the site still should not claim
 
