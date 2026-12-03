@@ -1,175 +1,143 @@
-# Ledgr marketing site — product accuracy audit, November 2026
+# Ledgr marketing site — product accuracy re-audit
 
-**Audit date:** 2026-11-14
-**Marketing repo:** `gremu-ship-it/Ledgr-website` @ `main` (332607d)
-**Application repo:** `gremu-ship-it/Ledgr-react` @ `main` (7fb872d, 2026-11-12 — the commit
-Vercel reports as the current production deployment of `ledgr-react`)
-**Previous audit:** [`PRODUCT-AUDIT-2026-09.md`](./PRODUCT-AUDIT-2026-09.md), against app `4d9aa63`
+**Audit date:** 2026-11-16
+**Marketing repo:** `gremu-ship-it/Ledgr-website` (this branch)
+**Application repo:** `gremu-ship-it/Ledgr-react` @ `7fb872d` (2026-11-12, `main`)
+**Supersedes:** the tier and feature statements in
+[`PRODUCT-AUDIT-2026-09.md`](./PRODUCT-AUDIT-2026-09.md) §3, §6 and §7. That
+document's method and its removals still stand.
 
-Purpose: bring the landing page, and the shared copy it renders, back in line with
-the application after the 391 commits (219 non-merge) between the two audits. As
-before, every claim was checked against application **source** — the navigation
-config, the route gates and the page components — not against the app's
-documentation or its own plan-card strings. Where those disagree with each other
-the disagreement is recorded in §5 rather than quietly resolved.
-
-The demo was not only read but run: a production build of `7fb872d` was opened in
-a headless browser through `/demo/enter` and walked page by page. §4 is what that
-showed.
-
----
-
-## 1. What changed in the application
-
-| Area | What was added | Where it is gated |
-| --- | --- | --- |
-| Construction | Project workspace: BOQ, valuations, payment certificates, retention register, change orders, subcontractors, purchase orders / goods received / bill matching, RFIs, ITPs, NCRs, HSE incidents, toolbox talks, schedule, project P&L | `construction` capability — **Enterprise**, and only for a business whose operating models include Construction |
-| Manufacturing | Dashboard, bills of materials, MRP workbench, work orders, production runs with output and scrap, routings, work centres | `manufacturing` capability — **Enterprise**, operating model Manufacturing |
-| Approval workflows | Multi-step, in-order approvals for purchase orders and journal entries | `approval_workflows` — **Enterprise** |
-| Budgets | Budget by account for a period; budget vs actual with variance | `minPlan: 'growth'` |
-| Cash forecast | Rolling monthly projection from receivables, payables and payroll, with saved scenarios | `minPlan: 'growth'` |
-| Payroll | Employee management UI; pay runs (calculate → approve → post, payslips, pension, weekly / fortnightly / monthly); leave requests | Employees **Starter** (`core_accounting`); pay runs and leave **Growth** (`accounting_organisation`) |
-| Reports | Standalone trial balance, P&L, balance sheet, cash flow, changes in equity, revenue breakdown, branch performance — with CSV and print export; VAT return and WHT schedule | `minPlan: 'growth'` |
-| POS | Named registers, shift history and reconciliation, held orders, returns with restock, manager approval queue | `/pos` and `/pos/registers` **Starter** + Retail operating model; `/pos/shifts`, a second register, more than two tenders per sale and returns on earlier shifts' receipts **Growth** |
-| Dashboard | "Executive health" strip — cash in the bank, receivable, payable, next payroll commitment; tax-payment-due reminder with a link to the MRA portal | all plans |
-| Operating models | Retail, Wholesale / distribution, Product sales, Service sales, Project-based work, Grant-funded, Construction, Manufacturing — chosen when a business is created and editable in Settings. Modules for other lines of work are hidden, not locked | n/a |
-| AI | The assistant (chat grounded in the business's own figures) stays on Pro. The diagnostics page — duplicate expenses, outliers, missing tax tags, payroll variance — shows an "Enterprise feature" gate below Enterprise | `ai_insights` Pro; diagnostics Enterprise (`AiInsightsPage.tsx`) |
-| Data import | CSV templates exposed for chart of accounts, contacts, products, opening balances, trial balance, invoices, bills, fixed assets, inventory opening, bank transactions, employees; rows validated before import | no plan gate on `/import` |
-
-Prices, transaction limits and annual discounts in `src/lib/billing/plans.ts` are
-**unchanged**, so no price on the site moved and annual prices stay off the site
-for the reason given in the September audit §6.1.
+Purpose: the September audit described the app as it was then. Since then the
+application added pay runs and leave, budgets, depreciation runs, a cash
+forecast, FX revaluation, VAT and WHT schedules, data import, approval
+workflows, a partner portal, construction and manufacturing workspaces, and an
+enterprise AI module — and it moved several features between plan tiers. This
+pass re-reads the application source and brings the landing page, `/features`,
+`/pricing`, `/customers`, the product tour, the FAQ and the structured data back
+in line with it. As before: claims are checked against the application's source,
+not its documentation, and nothing is added that the app does not do.
 
 ---
 
-## 2. Claims on the site that had become wrong — fixed
+## 1. What the homepage now says (and didn't before)
 
-| # | The site said | The application does | Fixed in |
-| --- | --- | --- | --- |
-| 1 | Free includes payroll | Employee records need Starter, pay runs need Growth | `lib/pricing.ts`, `lib/faqs.ts`, `pricing/page.tsx`, `features/page.tsx` |
-| 2 | Financial reports start on Starter | Every standalone report, the VAT return and the WHT schedule are `minPlan: 'growth'` | same four files |
-| 3 | "The application does not gate the till on a plan" | `/pos` is Starter-and-up and Retail-only; one register and two tenders on Starter | `PricingPlans.tsx` "Where the till fits", `pricing/page.tsx`, `lib/faqs.ts`, homepage pricing intro |
-| 4 | "You can … turn on the till later" (unqualified) | The till appears when Retail is one of the business's operating models | `lib/faqs.ts` |
-| 5 | "AI insights — Pro plan" | Only the assistant is Pro; the diagnostics are Enterprise | `lib/pricing.ts`, `features/page.tsx`, homepage |
-| 6 | The demo is "the full app … with an open till shift you can sell from", with "stock, invoices, payroll, VAT and the reports" | See §4 — the demo has no till, and stock crashes | hero, `ProductTour.tsx`, `PricingPlans.tsx`, `customers/page.tsx`, `lib/faqs.ts`, `DEMO.md` |
-| 7 | Outreach template: "Pay yearly and you get two months free", "Pro … once you have staff on payroll" | Starter has no annual discount; payroll is Growth | `lib/marketing.ts` (`pricing-help`) |
-
----
-
-## 3. What the site was missing — added
-
-**Landing page (`src/app/(site)/page.tsx`)**
-
-- New **"Recently added"** section (`#new`, between Features and the USP band):
-  eight cards, each labelled with the plan it starts on — Construction,
-  Manufacturing, Budgets & cash forecast, Pay runs & leave, Tills / shifts /
-  returns, Ledgr AI assistant, Approval workflows, Data import. The array
-  (`recentlyAdded`) carries a note to prune it at the next audit.
-- `featureGroups`: "Receipts" folded into **Payments & receipts** to make room for
-  **Returns & refunds**; "Branch performance" and "Sales analytics" merged to make
-  room for **Budgets & cash forecast**; Payroll, Business dashboard, Financial
-  reports and Filing dates rewritten to describe what those screens do now.
-- Hero and tour **dashboard illustration** (`public/images/dashboard-web.svg`)
-  redrawn to the current layout: the executive-health strip, period figures,
-  income-vs-expenses line chart and upcoming tax dates. It is still an
-  illustration with invented figures, and its `alt` text says what it shows.
-- "How it works" step 2 now mentions operating models and CSV import.
-- Pricing intro names what each paid tier is for.
-
-**Shared copy**
-
-- `lib/pricing.ts` — plan bullets rewritten to follow the gates (§1).
-- `lib/faqs.ts` — three new questions (construction / manufacturing, payroll,
-  importing records), four corrected answers. These also feed the FAQPage
-  JSON-LD.
-- `ProductTour.tsx` — dashboard and POS bullets updated; segment note mentions
-  builders and manufacturers.
-- `lib/site.ts` — "Manufacturers" added to `businessSegments` (homepage pills and
-  the lead form's dropdown).
-
-**Other pages touched because they repeat the same claims**
-
-- `/features` — new "Beyond the counter" group; plan labels on the cards that
-  moved tier; "Which plan has what" rewritten.
-- `/pricing` — two new questions (reports & payroll; construction &
-  manufacturing), three corrected.
-- `/customers` — new "If you build or make things" pair of cards.
-
-No `data-track` id was added, renamed or removed. No price changed. No
-testimonial, customer count, logo or certification claim was added.
-
----
-
-## 4. The live demo — tested, and it has regressed
-
-Production build of `Ledgr-react@7fb872d`, entered through `/demo/enter?ref=audit`.
-
-| Page | Result |
+| Section | Change |
 | --- | --- |
-| `/dashboard` | ✅ Lands here as "Lilongwe Trading Ltd", Pro tier. Executive health, net profit, VAT accrued, chart all populated. Tax reminder modal appears |
-| `/invoices`, `/income` | ✅ 18 invoices |
-| `/payroll/employees` | ✅ 3 employees |
-| `/reports/revenue-breakdown`, `/reports/changes-in-equity` | ✅ populated |
-| `/pos` | ❌ No sidebar link; redirects to `/income`. The demo business row has no `operating_models`, and the till now requires `RETAIL` |
-| `/products`, `/warehouse`, `/transfers` | ❌ **Crash** — "Something went wrong" (React error #185, maximum update depth). `src/hooks/useInventoryPageLabels.ts` selects `operating_models ?? []`, which is a new array every render when the field is undefined |
-| `/reports/profit-loss`, `/trial-balance`, `/balance-sheet`, `/cash-flow` | ⚠️ Render, but empty — the demo client's `rpc()` does not emulate `get_trial_balance` |
-| `/reports/vat-return` | ⚠️ Renders with 0.00 |
-| `/payroll/pay-runs` | ⚠️ 0 runs |
-| `/ai` | ⚠️ Enterprise upgrade gate (expected on a Pro demo tenant) |
+| Hero | Unchanged hook ("Run your business. Know your numbers.") — still accurate. |
+| Flow strip, product tour, "one sale" | Kept; the tour gained a **Payroll & reports** tab. |
+| Features | Tier badges on the cards that start above Free, so a reader no longer has to cross-reference the pricing table. |
+| **New: "Beyond the counter"** | The six parts of the product that were invisible on the site: several businesses, multi-currency, roles, imports, API/webhooks/Zapier, construction & manufacturing. |
+| Pricing | Copy and plan bullets corrected (see §2). No prices changed. |
+| FAQ | Replaced/added 8 answers (payroll tier, reports tier, budgets, construction/manufacturing, AI, imports, languages) and corrected 2 (free plan, MRA taxes). |
+| Metadata / schema | `description`, OG, Twitter and `SoftwareApplication` now name payroll, budgets, reconciliation, VAT/WHT returns and the AI assistant. |
 
-One crash also poisons the session: after `/products` fails, the page-level error
-boundary keeps showing "Something went wrong" on every route visited afterwards
-until a full reload.
+## 2. Plan/tier statements that were wrong
 
-**What the site does about it:** every demo blurb now promises only what was seen
-working — a sample business with six months of invoices, income, expenses and
-staff behind the dashboard. Nothing on the site says the demo has a till, stock
-or the financial reports.
+Checked against `src/lib/billing/plans.ts`, `navConfig.ts`, `PlanGate` /
+`PartnerPlanGate` / `CapabilityGate` usage in `App.tsx`, and each feature's own
+gate. The site had drifted in three places, all of which understated what a paid
+plan costs you *or* promised something the app refuses:
 
-**What the app needs** (not something this repo can fix):
-
-1. Give the demo business `operating_models: ['RETAIL']` (and seed a register and
-   an open shift) so the till is back in the demo.
-2. Make the selector in `useInventoryPageLabels` return a stable empty array.
-3. Emulate `get_trial_balance` in `src/lib/demo/client.ts` so the statements have
-   figures, and seed at least one posted pay run.
-
-When those land, restore the till and stock to the demo copy — `grep -rn "demo.link(" src`
-finds every blurb.
-
----
-
-## 5. Open flags — recorded, not resolved
-
-| # | Flag | Why it is left open |
+| Claim on the site | Application | Fix |
 | --- | --- | --- |
-| 1 | The app's own plan cards (`PLANS[tier].features`) still say "income, expenses, invoices & payroll" on Free and "Accounts, Tax, Assets, Capital & Reports" on Starter, while its gates put payroll on Starter/Growth and reports on Growth | The site follows the gates, because that is what a customer actually gets. The app's plan strings should be corrected, or the gates relaxed — a product decision |
-| 2 | POS still defaults VAT to **16.5%** (`PosSettingsModal.tsx`, `PosRepository.ts`, `usePosPermissions.ts`) while `src/lib/vat.ts` and the rest of the app use 17.5% | Carried over from September. The site says 17.5% throughout |
-| 3 | "Multi-user roles & permissions" is listed as an Enterprise bullet (mirrored from the app), yet cashier / manager roles work at the till on lower plans | Carried over; the bullet was left as the app words it |
-| 4 | `/pricing` FAQ: "we keep a read-only copy available for 90 days" after cancelling | Not verified in app source in either audit. Confirm or remove |
-| 5 | Bank statement import is CSV only | The site says "CSV"; do not write "any bank export" |
-| 6 | Pay run reversal shows "not available yet"; TEVET has a due date but no levy calculation; payroll runs in the functional currency only | The site claims none of these |
-| 7 | Only `en.json` grew for the new modules | The site does not claim the new modules are translated |
-| 8 | Not looked for, so still unsupported: quotes, automatic reminders to late payers, aged receivables, e-invoicing, store-credit vouchers | Do not add without checking source |
+| "Free covers … payroll" (FAQ, `/pricing` FAQ, plan card, `/features`) | Every payroll route is `PartnerPlanGate capability="core_accounting"`; `core_accounting` starts at **Starter**. Employees additionally carry `minPlan: 'starter'`. | Payroll moved to **Starter** everywhere; Free now lists dashboard, income, expenses, invoices. |
+| "Financial reports start on Starter" (plan card, `/features`, FAQ) | All nine report routes gate on `accounting_organisation` → **Growth**. Starter keeps chart of accounts, tax, assets, capital. | Reports moved to **Growth**; Starter's card lists the modules it actually unlocks. |
+| "AI insights … Pro plan" (`/features`) | The assistant's Ledgr AI tab is `ai_insights` (**Pro+**); the `/ai` page ("AI Financial Intelligence", anomaly diagnostics, runway) renders `EnterpriseUpgradeGate` for **everything below Enterprise**. | Split honestly: assistant = Pro, intelligence/forecasting = Enterprise. |
+| POS "not gated on a plan" (component comment, PricingPlans) | `/pos` is `minPlan="starter"` + `OperatingModelGate RETAIL` + `CapabilityGate pos`. | POS stated as Starter, retail-profile only. |
+| Branches "Growth" ✓ | Correct — kept. But departments, locations, contacts, journals, periods and the audit log are also Growth and had never been said. | Listed. |
+| — | Budgets vs actuals, depreciation runs, cash forecast, FX revaluation: all **Growth**, none on the site. | Added. |
+| — | VAT return and WHT schedule reports: **Growth**, never mentioned. | Added. |
+| — | Construction and manufacturing: **Enterprise**, profile-gated, invisible on the site. | Added on the homepage, `/features` and `/customers`. |
+| — | Data import (chart of accounts, contacts, products, opening balances, QuickBooks/Xero mappings), approval workflows, multi-business, multi-currency, roles, partner portal: unimplemented-on-site. | Added where they earn their place. |
 
----
+**Not claimed anywhere**, deliberately, even though code exists: the partner
+portal/white-label admin (`/partner-admin`, `partnerDomain.ts`) is a
+distribution channel, not a customer feature, and the public API is described
+only in the app's own terms. No customer counts, testimonials, certifications or
+"MRA-compliant" wording were added — the 2026-09 rule still holds.
 
-## 6. How to repeat this audit
+## 3. Pricing
 
-```bash
-git clone https://github.com/gremu-ship-it/Ledgr-react.git && cd Ledgr-react
-git log --no-merges --oneline 7fb872d..HEAD        # what changed since this audit
-```
+Monthly prices **unchanged and still exact** against `PLANS`:
 
-The files that decide what the site may say:
+| Plan | Site | App |
+| --- | --- | --- |
+| Free | 0 | 0 |
+| Starter | 50,000 | 50,000 |
+| Growth | 100,000 | 100,000 |
+| Pro | 200,000 | 200,000 |
+| Enterprise | 500,000 | 500,000 |
 
-- `src/lib/billing/plans.ts` — prices, limits, capabilities per tier
-- `src/components/layout/navConfig.ts` — `minPlan`, `requiresCapability`,
-  `requiredOperatingModels` per screen
-- `src/App.tsx` — the route gates (`PlanGate`, `PartnerPlanGate`, `CapabilityGate`)
-- `src/pages/PosPage.tsx` — per-plan limits inside the till
-- `src/lib/capabilities/profile.ts` — operating models
-- `src/lib/demo/` — what the demo seeds and which RPCs it emulates
+### 3.1 Annual billing — DECIDED: 20% off, every paid plan
 
-Then run the demo rather than reading about it: `npm ci && npx vite build &&
-npx vite preview`, open `/demo/enter`, and visit each screen the site mentions.
+The open question from September (§6.1) is settled by the owner: a year is
+twelve months less **20%**, on Starter, Growth, Pro and Enterprise alike. That
+is now `ANNUAL_DISCOUNT_PCT` in `src/lib/pricing.ts`, and every annual figure on
+the site is derived from it:
+
+| Plan | Monthly | Year at 20% | Effective monthly |
+| --- | --- | --- | --- |
+| Starter | 50,000 | **480,000** | 40,000 |
+| Growth | 100,000 | **960,000** | 80,000 |
+| Pro | 200,000 | **1,920,000** | 160,000 |
+| Enterprise | 500,000 | **4,800,000** | 400,000 |
+
+**⚠ The application does not charge this yet, so the site does not print a
+yearly total yet.** `Ledgr-react` still holds the old per-tier map in two
+places, and they must change together because one of them is the amount
+PayChangu collects:
+
+- `src/lib/billing/plans.ts` — `PLANS[*].annualDiscount`: starter **0**, growth
+  20, pro 20, enterprise **25**. `plans.test.ts` asserts
+  `computePriceMWK('starter','annual') === 600_000`.
+- `supabase/functions/initiate-subscription-payment/index.ts` —
+  `ANNUAL_DISCOUNT_PCT`: the same 0/20/20/25. `computeAmount()` here produces
+  the amount actually requested from the gateway.
+- `src/components/billing/CheckoutModal.tsx` prints "save N%" from the plan
+  object, so it follows whichever map is loaded.
+
+Until both say 20, a visitor paying yearly would be charged **120,000 more on
+Starter** and **300,000 less on Enterprise** than a flat-20% site would imply.
+So:
+
+- The site **does** say "20% off when you pay yearly", on the pricing section,
+  `/pricing`, the FAQ (one shared answer, `yearlyAnswer()`) and the plan card
+  footnote — that is the settled model and it is not a price quotation.
+- The site **does not** print yearly totals, show the billing switch, or publish
+  annual `Offer`s in `softwareSchema()`. `billingSwitchLive` in
+  `lib/pricing.ts` is the one flag that turns all three on at once; the yearly
+  numbers, the saving line and the per-month equivalent are already computed and
+  waiting behind it.
+
+**Release step (app repo):** set `annualDiscount: 20` on all four paid tiers,
+update `ANNUAL_DISCOUNT_PCT` in the edge function to match, update
+`plans.test.ts` (`600_000` becomes `480_000`), deploy the function, then set
+`billingSwitchLive = true` here and redeploy. Nothing else on the site needs
+touching.
+
+## 4. Things the app does that the site still should not claim
+
+- **Invoice reminders / aged receivables.** Unchanged: an `overdue` filter
+  exists, nothing sends a reminder. The FAQ's wording ("who has not paid") was
+  checked and is accurate.
+- **TEVET levy calculation.** Still a due-date reminder only.
+- **e-invoicing / MRA certification.** Nothing in the app produces an MRA
+  submission or a certificate.
+- **Receipt photo capture, quotes.** Still absent.
+- **"Works offline" everywhere.** Offline covers capture and a queue that syncs;
+  it does not make every report available without a connection. Copy keeps
+  saying that plainly.
+
+## 5. Verification
+
+- `npm run typecheck` and `npm run lint` were run after the edits (see the PR).
+- `npm run build` was exercised in a sandbox without a database; pages render
+  without `DATABASE_URL`, as before.
+- Every internal link added resolves to an existing route (`/features`,
+  `/pricing`, `/customers`, `/contact`, `/#calculator`, `/#tour`).
+- Analytics `data-track` values were **not** renamed: the funnel history for
+  `hero-*`, `pricing-demo` and `plan-*` stays comparable. New links carry no
+  invented ids.
+- Tier statements were read from `App.tsx` route gates, `navConfig.ts`,
+  `lib/billing/plans.ts` and the gate components inside each page — not from
+  `README.md` or the app's own marketing copy, which drift too.

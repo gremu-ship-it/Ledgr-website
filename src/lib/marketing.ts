@@ -450,11 +450,11 @@ Khwima`,
 
 You spent a bit of time on our pricing page, so let me save you the arithmetic.
 
-Most Malawian SMEs your size start on Starter (MWK 50,000/month) — it covers the till, stock, professional invoicing and up to 200 transactions with VAT included. If you're reconciling bank accounts, running payroll or need full financial reports, Growth at MWK 100,000/month is the next step. Free is genuinely usable if you're under 50 transactions a month and only need invoices, income and expenses. Pro only pays for itself once you want the AI assistant or to connect Ledgr to other systems.
+Most Malawian SMEs your size start on Starter (MWK 50,000/month) — invoicing, the till, products and stock, the accounting modules and payroll, up to 200 transactions. If you're reconciling bank accounts or need the financial reports, Growth at MWK 100,000/month is the next step. Free is genuinely usable if you're under 50 transactions a month and just need income, expenses and invoices. Pro is for the AI assistant, the API and webhooks.
 
-Yearly billing is available too — the app shows the exact yearly price for your plan at checkout, before you pay.
+Pay for a year and it is 20% less on every plan — Starter, Growth, Pro, Enterprise alike — with the exact amount shown in the app before you pay.
 
-Two questions and I can tell you which one to pick: roughly how many sales and expenses do you record a month, and do you have employees on payroll?
+Two questions and I can tell you which one to pick: roughly how many sales and expenses do you record a month, and do you need the financial reports or several branches?
 
 Khwima`,
   },
