@@ -217,6 +217,11 @@ const groups = [
         desc: "Enterprise, and only for a manufacturing profile: bills of materials, an MRP workbench, production runs, routings and work centres — with materials coming out of stock as production consumes them.",
       },
       {
+        icon: "🩺",
+        title: "Clinic & hospital",
+        desc: "Enterprise, and only for a healthcare profile: a live patient queue from registration through nurse triage, consultation, telemedicine, radiology, laboratory, pharmacy and billing, plus wards and beds with an inpatient registry, insurance claims and doctor commissions.",
+      },
+      {
         icon: "🔌",
         title: "API, webhooks & Zapier",
         desc: "A documented JSON API with hashed keys, outbound webhooks, and a Zapier path for the tools you already use. Pro plan.",

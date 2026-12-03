@@ -61,6 +61,10 @@ export const faqs: FaqItem[] = [
     a: "It does, on Enterprise, and only when the business profile is set up for it. A construction business gets a project workspace with procurement, subcontractors, payment certificates and retention, RFIs, change orders, inspection and test plans, non-conformance reports, HSE incidents, toolbox talks and a project schedule — plus sites and site stores in place of branches and warehouses. A manufacturer gets bills of materials, MRP, production runs, routings and work centres. A business that also retails keeps the till alongside them. If you run neither, those workspaces never appear in your account.",
   },
   {
+    q: "Does Ledgr work for a clinic or hospital?",
+    a: "Yes, on Enterprise and only when the business profile is set up as healthcare. A clinic gets a live patient queue that moves a visit from registration to nurse triage, consultation, laboratory or radiology, pharmacy and billing, plus wards and beds with an inpatient registry, telemedicine, insurance claims and doctor commissions. A business that is not set up as a clinic never sees any of it, and the same account can run a shop or a project alongside it.",
+  },
+  {
     q: "What does the AI actually do?",
     a: "There are two things, and they sit on different plans. On Pro and above, the Ledgr AI assistant answers questions about your own books — what you spent, what you're owed, how the month compares, what's coming — and it can still work from a built-in rules engine if the language model is unavailable. On Enterprise, AI Financial Intelligence scans the ledger for duplicates, untagged tax, unusual amounts and payroll swings, and produces runway and forecasting summaries. Neither one is an accountant: the numbers come from your books, and the wording is a starting point for a decision.",
   },

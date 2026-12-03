@@ -228,8 +228,27 @@ export const planTiers = {
   aiIntelligence: "Enterprise",
   construction: "Enterprise",
   manufacturing: "Enterprise",
+  healthcare: "Enterprise",
   customBranding: "Enterprise",
 } as const;
+
+/**
+ * What each step up actually unlocks, in the app's own vocabulary.
+ *
+ * `plans[].features` is the bullet list printed on the plan cards; this is the
+ * one-line summary used by prose and by the homepage's "which plan" strip, so a
+ * reader who only wants the shape of the ladder does not have to read five
+ * bullet lists to find it.
+ */
+export const tierSummary: Record<string, string> = {
+  Free: "The dashboard, income, expenses and invoices, up to 50 transactions a month.",
+  Starter: "Products and stock, the till, the accounting modules and payroll.",
+  Growth:
+    "The financial statements, branches, bank reconciliation, budgets, journals and the audit log.",
+  Pro: "The AI assistant on your own books, the API, webhooks and Zapier.",
+  Enterprise:
+    "Construction, manufacturing and clinic workspaces, approval workflows and custom branding.",
+};
 
 /** `plans` entries keyed by name, for prose that quotes a price. */
 export function planNamed(name: string): Plan | undefined {
