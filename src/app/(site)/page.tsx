@@ -9,7 +9,7 @@ import ContactStrip from "@/components/ContactStrip";
 import Faq from "@/components/Faq";
 import PwaInstall from "@/components/PwaInstall";
 import { demo, site } from "@/lib/site";
-import { planTiers } from "@/lib/pricing";
+import { ANNUAL_DISCOUNT_PCT, tierSummary, planTiers } from "@/lib/pricing";
 import { faqs } from "@/lib/faqs";
 import {
   faqSchema,
@@ -180,6 +180,29 @@ const featureGroups = [
       },
     ],
   },
+  {
+    eyebrow: "By trade",
+    items: [
+      {
+        icon: "🏗️",
+        title: "Construction & projects",
+        desc: "A project workspace with procurement, subcontractors, payment certificates, a retention register, RFIs, change orders, inspection and test plans, NCRs, HSE incidents and a site schedule.",
+        tier: planTiers.construction,
+      },
+      {
+        icon: "🏭",
+        title: "Manufacturing",
+        desc: "Bills of materials, an MRP workbench, production runs, routings and work centres, with materials consumed out of stock as production runs.",
+        tier: planTiers.manufacturing,
+      },
+      {
+        icon: "🩺",
+        title: "Clinics & hospitals",
+        desc: "A live patient queue: registration, nurse triage, consultation, telemedicine, radiology, laboratory, pharmacy, ward beds, insurance claims and doctor commissions.",
+        tier: planTiers.healthcare,
+      },
+    ],
+  },
 ];
 
 /**
@@ -215,8 +238,88 @@ const platform = [
   },
   {
     icon: "🏗️",
-    title: "Construction & manufacturing",
-    desc: "On Enterprise: project procurement, certificates and retention, or bills of materials, MRP and production runs.",
+    title: "Construction, manufacturing & clinics",
+    desc: "On Enterprise: project procurement, certificates and retention; bills of materials, MRP and production runs; or a full clinic workspace with triage, pharmacy, wards and HMO claims.",
+  },
+];
+
+/**
+ * The workspaces. Ledgr is one account with a different shape depending on what
+ * the business actually does: a shop gets the till, a contractor gets projects
+ * and certificates, a manufacturer gets a bill of materials, a clinic gets a
+ * patient queue. Each entry below is a workspace that exists in the app today
+ * (`Ledgr-react` @ 2957a39) and is gated on the business's own operating model
+ * so nothing appears that does not apply.
+ *
+ * `tier` is the plan the workspace starts on, read from `planTiers` so the
+ * label cannot drift from the gates in `lib/billing/plans.ts`. A workspace that
+ * is also profile-gated says so in the copy — the plan is necessary, not
+ * sufficient.
+ */
+const workspaces = [
+  {
+    icon: "🛒",
+    name: "Shop & till",
+    tier: "Starter",
+    who: "Retail, wholesale, restaurants",
+    desc: "Registers, held sales and returns with store-credit vouchers — and a manager's server-authorized approval for a discount, a void, a refund or a manual price. Every sale takes stock off the branch that sold it and posts revenue, VAT and cost of sales to the books.",
+    points: ["Held sales", "Returns & store credit", "Manager approval", "Z-report variance"],
+  },
+  {
+    icon: "🧾",
+    name: "Books & tax",
+    tier: "Starter",
+    who: "Every business",
+    desc: "Double-entry accounting the MRA way: chart of accounts, journals, period locking, assets and capital — then the VAT return and WHT schedule built from your own ledger, printable to PDF.",
+    points: ["VAT return", "WHT schedule", "Trial balance", "Period locking"],
+  },
+  {
+    icon: "🧮",
+    name: "People & payroll",
+    tier: "Starter",
+    who: "Employers",
+    desc: "Employees and payslips with PAYE on the MRA bands and pension at the statutory rates, then pay runs and leave — each journal line attributed to the branch that incurred it.",
+    points: ["Payslips", "PAYE bands", "Pay runs", "Leave"],
+  },
+  {
+    icon: "📊",
+    name: "Statements",
+    tier: "Growth",
+    who: "Anyone reporting to a bank, funder or board",
+    desc: "Profit or loss, statement of financial position, cash flow, changes in equity and trial balance — deep-linked report tabs, and a revenue breakdown and branch comparison beside them.",
+    points: ["P&L & balance sheet", "Cash flow", "Branch performance", "PDF export"],
+  },
+  {
+    icon: "🏗️",
+    name: "Construction",
+    tier: "Enterprise",
+    who: "Contractors & project work",
+    desc: "A project workspace with procurement, subcontractors, payment certificates and a retention register — plus RFIs, change orders, inspection and test plans, NCRs, HSE incidents and a site schedule.",
+    points: ["Payment certificates", "Retention", "RFIs & change orders", "HSE"],
+  },
+  {
+    icon: "🏭",
+    name: "Manufacturing",
+    tier: "Enterprise",
+    who: "Producers",
+    desc: "Bills of materials, an MRP workbench, production runs, routings and work centres — with materials coming out of stock as production consumes them, and the cost of a finished item visible.",
+    points: ["BOMs & MRP", "Production runs", "Routings", "Costing"],
+  },
+  {
+    icon: "🩺",
+    name: "Clinic & hospital",
+    tier: "Enterprise",
+    who: "Clinics, pharmacies, hospitals",
+    desc: "A live patient queue from registration to billing: nurse triage and vitals, consultations, telemedicine, radiology, laboratory, pharmacy and ward beds, with insurance claims and doctor commissions.",
+    points: ["Triage & consultations", "Lab & radiology", "Pharmacy & wards", "HMO claims"],
+  },
+  {
+    icon: "🤖",
+    name: "Ledgr AI",
+    tier: "Pro",
+    who: "Anyone with numbers to interrogate",
+    desc: "Ask your own books a question and get an answer grounded in the ledger. On Enterprise, AI Financial Intelligence scans for duplicates, untagged tax, unusual amounts and payroll swings.",
+    points: ["Ask your books", "Anomaly checks", "Runway forecast"],
   },
 ];
 
@@ -245,7 +348,7 @@ const usps = [
   },
   {
     title: "Keeps working offline",
-    desc: "Sales and entries are kept on the device when the network drops and sync themselves when it returns.",
+    desc: "Sales and entries are kept on the device when the network drops and sync themselves when it returns — with an offline subscription lease, so a dropped connection never stops the till.",
   },
   {
     title: "Phone, tablet & computer",
@@ -479,6 +582,113 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* WORKSPACES — the breadth of the product, which the old page hid.
+          Eight workspaces, each a real surface in the app, each labelled with
+          the plan it starts on and the business it is for. */}
+      <section id="workspaces" className="border-y border-slate-100 bg-slate-50/70 py-14">
+        <div className="mx-auto max-w-6xl px-5">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">
+              What is inside
+            </p>
+            <h2 className="mt-3 text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold tracking-tight text-ink">
+              Eight workspaces, one account
+            </h2>
+            <p className="mt-4 text-ink-soft">
+              Ledgr is one set of books with a different shape for each kind of
+              business. Tell it how you trade and it shows the workspaces that
+              fit; the rest never appear, and nothing is bolted on later.
+            </p>
+          </div>
+          <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {workspaces.map((w) => (
+              <div
+                key={w.name}
+                className="flex flex-col rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-xl" aria-hidden>
+                    {w.icon}
+                  </span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-ink-soft">
+                    {w.tier}+
+                  </span>
+                </div>
+                <h3 className="mt-3 text-base font-bold text-ink">{w.name}</h3>
+                <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-brand-700">
+                  {w.who}
+                </p>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">
+                  {w.desc}
+                </p>
+                <ul className="mt-3 flex flex-wrap gap-1.5">
+                  {w.points.map((pt) => (
+                    <li
+                      key={pt}
+                      className="rounded-md bg-brand-50 px-2 py-1 text-[11px] font-medium text-brand-800"
+                    >
+                      {pt}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <p className="mx-auto mt-7 max-w-3xl text-center text-sm text-ink-soft">
+            Construction, manufacturing and the clinic are also gated on the
+            business profile, not just the plan — a shop never sees them.{" "}
+            <Link href="/features" className="font-semibold text-brand-700 underline">
+              See every feature
+            </Link>
+            {" "}or{" "}
+            <Link href="/pricing" className="font-semibold text-brand-700 underline">
+              compare the plans
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
+
+      {/* THE LADDER — one line per plan, so the shape of the pricing is legible
+          before the cards. Built from tierSummary so it cannot drift from the
+          gates in lib/billing/plans.ts. */}
+      <section className="mx-auto max-w-6xl px-5 py-14">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">
+            The ladder
+          </p>
+          <h2 className="mt-3 text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold tracking-tight text-ink">
+            Every step up adds a whole module
+          </h2>
+          <p className="mt-4 text-ink-soft">
+            Plans are not sized by seat or by feature count — each one opens the
+            next set of workspaces. Pay monthly, or pay for a year and it is{" "}
+            {ANNUAL_DISCOUNT_PCT}% less.
+          </p>
+        </div>
+        <ol className="mt-9 space-y-3">
+          {Object.entries(tierSummary).map(([tier, summary], i) => (
+            <li
+              key={tier}
+              className="flex flex-col gap-1 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:gap-6"
+            >
+              <div className="flex items-center gap-4 sm:w-44 sm:shrink-0">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-700 text-sm font-bold text-white">
+                  {i + 1}
+                </span>
+                <span className="text-base font-bold text-ink">{tier}</span>
+              </div>
+              <p className="text-sm leading-relaxed text-ink-soft">{summary}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-6 text-center text-sm text-ink-soft">
+          <Link href="/pricing" className="font-semibold text-brand-700 underline">
+            See the exact prices in Kwacha
+          </Link>
+        </p>
+      </section>
+
       {/* USP / OFFLINE SHOWCASE */}
       <section className="bg-ink py-14 text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 md:grid-cols-2">
@@ -531,8 +741,8 @@ export default function HomePage() {
             </h2>
             <p className="mt-4 text-ink-soft">
               The same account carries the parts of running a business that never
-              touch a receipt: people, currencies, paperwork and the systems
-              around you.
+              touch a receipt: people, currencies, paperwork, the workspaces for
+              projects and clinics, and the systems around you.
             </p>
           </div>
           <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

@@ -19,6 +19,47 @@ not its documentation, and nothing is added that the app does not do.
 
 ---
 
+## 0. Update, 2026-12-03 — the breadth pass
+
+The app moved again: `Ledgr-react` is now at `2957a39` (2026-12-03), 95 commits
+past `7fb872d`. The headline addition is a whole **healthcare vertical**
+(clinic hub, patients, triage, consultation, telemedicine, radiology, lab,
+pharmacy, wards and beds, inpatient registry, insurance claims, doctor
+commissions, medical inventory), plus print/PDF export on the VAT return and
+WHT schedule, deep-linked report tabs, payroll journals attributed per branch,
+and an offline subscription lease in the desktop shell.
+
+The site had not caught up. Two PRs merged in early December (#16, #19) were
+mostly a revert of the November pass — the homepage lost the "Beyond the
+counter" band's content and `/features` lost the "Run the business" group — so
+the landing page under-described the product badly.
+
+This pass adds, all verified against the app source:
+
+| Where | Added |
+| --- | --- |
+| Homepage | **"Eight workspaces, one account"** — shop & till, books & tax, people & payroll, statements, construction, manufacturing, clinic & hospital, Ledgr AI. Each card names the plan it starts on and the profile that gates it. |
+| Homepage | **"The ladder"** — one line per plan, from `tierSummary` in `lib/pricing.ts`, so the pricing shape is legible before the cards. |
+| Homepage | Feature grid gains a **"By trade"** group: construction & projects, manufacturing, clinics & hospitals. |
+| Homepage | "Beyond the counter" restored and extended to name the clinic; the offline USP now mentions the offline subscription lease. |
+| `/features` | **Clinic & hospital** card in "Run the business". |
+| `/customers` | **Clinics & hospitals** segment card. |
+| FAQ | "Does Ledgr work for a clinic or hospital?" |
+| `lib/pricing.ts` | `planTiers.healthcare = "Enterprise"` and `tierSummary`. |
+
+**Tier note.** Healthcare is Enterprise in the app's navigation
+(`navConfig.ts` gates every `/healthcare` route), and the route guard adds the
+`HEALTHCARE` operating model. There is deliberately **no** healthcare capability
+in `PlanCapability`, so the plan check lives in the nav and the vertical guard,
+not in `hasCapability()`. The site says "Enterprise, and only for a healthcare
+profile" to reflect both gates.
+
+Still true: `annualDiscount` in the app is 0/20/20/25 (Starter free-annual, Pro
+20, Enterprise 25), so `billingSwitchLive` stays `false` and the site still
+prints no yearly total.
+
+---
+
 ## 1. What the homepage now says (and didn't before)
 
 | Section | Change |

@@ -136,6 +136,17 @@ const makingSegments = [
       "Finished goods and materials in the same stock as everything else",
     ],
   },
+  {
+    icon: "🩺",
+    who: "Clinics & hospitals",
+    problem: "The queue, the file and the cashier are three different systems.",
+    fixed: [
+      "A live queue that moves each visit from triage to consultation, lab, pharmacy and billing",
+      "Wards, beds and an inpatient registry beside the outpatient flow",
+      "Pharmacy and medical stock tracked with the rest of the inventory",
+      "Insurance claims and doctor commissions on the same books — Enterprise",
+    ],
+  },
 ];
 
 function SegmentCard({
